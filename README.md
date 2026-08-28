@@ -6,9 +6,10 @@ The simulator models a population of differential-drive e-puck robots in a bound
 
 ## Requirements
 
-- Python 3.14 or newer (see [Known issues](#known-issues), the code does not currently import on earlier versions)
+- Python 3.10 or newer (verified on 3.11)
 - numpy
-- PyQt6, PyOpenGL and PyOpenGL_accelerate for the graphical mode
+- PyOpenGL, required for every run, see [Known issues](#known-issues)
+- PyQt6 and PyOpenGL_accelerate, required only for the graphical mode
 
 ## Installation
 
@@ -53,7 +54,7 @@ Override the random seed stored in the JSON file:
 python main.py -seed 26265 -file json_files/experiment_1.json
 ```
 
-Arguments can be abbreviated to `-s`, `-f` and `-v`. Full list with `python main.py -h`.
+Arguments can be abbreviated to `-s`, `-f` and `-v`. `-viewing` accepts `true`, `false`, `yes`, `no`, `1`, `0`, or nothing at all, in which case it means true. Full list with `python main.py -h`.
 
 In headless mode the trials are distributed over a `ProcessPoolExecutor`, so a 30-trial experiment uses as many cores as are available. The graphical mode runs a single trial at a time through the Qt event loop.
 
@@ -103,12 +104,11 @@ The key name in each block spells out the column order, for example `[x,y,z,radi
 
 These are known and are on the development list. They are documented here so students do not lose time on them.
 
-1. **The code requires Python 3.14.** `SENSORS/communication.py` annotates a parameter with `Cylinder` without importing that name. On Python 3.13 and earlier the annotation is evaluated at import time and raises `NameError`. Python 3.14 defers annotation evaluation, which is why the code runs there.
-2. **`-viewing` accepts any value as true.** The flag is parsed with `type=bool`, and `bool("false")` is `True`. Omit the flag entirely to run headless.
-3. **PyQt6 is imported even in headless mode.** `main.py` imports Qt at module level, so a compute server without Qt installed cannot run batches.
-4. **Collisions are reported, not resolved.** Robot-robot and robot-obstacle overlaps print a message and the simulation continues with the robots interpenetrating.
-5. **Communication is incomplete.** `Comm.update_comm` sets an opinion but nothing reads it, and `Comm.reset_comm` takes an argument that no caller supplies.
-6. **Experiment blocks are positional.** Reordering the five blocks in a JSON file silently produces the wrong scenario rather than an error.
+1. **PyOpenGL is required even for headless runs.** `WORLD/shapes.py` imports `OpenGL.GL` at module level and the geometry classes carry their own `draw()` methods, so the model cannot be loaded without a GL library present. PyQt6 is no longer needed headless. Separating rendering from the world model is the fix, and it is a refactor rather than a patch.
+2. **Collisions are reported, not resolved.** Robot-robot and robot-obstacle overlaps print a message and the simulation continues with the robots interpenetrating.
+3. **Communication is incomplete.** `Comm.update_comm` sets an opinion but nothing reads it, and `Comm.reset_comm` takes an argument that no caller supplies.
+4. **Experiment blocks are positional.** Reordering the five blocks in a JSON file silently produces the wrong scenario rather than an error.
+5. **No automated tests.** There is no regression net, so refactors are currently verified by eye.
 
 ## Licence
 

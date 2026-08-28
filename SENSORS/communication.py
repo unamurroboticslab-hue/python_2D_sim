@@ -1,4 +1,5 @@
 import numpy as np
+from WORLD.shapes import Cylinder as Cylinder
 
 
 class Comm ():
