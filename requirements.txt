@@ -1,0 +1,8 @@
+# Core numerics
+numpy>=1.24
+
+# Graphical mode (Qt window + OpenGL rendering)
+# Required by main.py even in headless mode, see "Known issues" in the README.
+PyQt6>=6.5
+PyOpenGL>=3.1.7
+PyOpenGL_accelerate>=3.1.7
